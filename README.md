@@ -208,6 +208,28 @@ workers would each see a different view of the world.
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
 ```
 
+### Public HTTPS
+
+```bash
+./deploy.sh tunnel
+```
+
+This starts the server and an SSH tunnel that exposes it on a public HTTPS
+URL. The URL is printed in the tunnel log and written to
+`/tmp/night-watch-tunnel.log`.
+
+### Publishing to GitHub
+
+`git` is not required - the repository is managed with
+[dulwich](https://www.dulwich.io/), a pure-Python implementation.
+
+```bash
+export GITHUB_TOKEN=ghp_xxxxxxxx
+export GITHUB_OWNER=<your-username>
+python scripts/prepare_repo.py   # stage and commit
+python scripts/publish.py        # create the repo and push main
+```
+
 ## Tests
 
 ```bash
