@@ -1,0 +1,227 @@
+# Night Watch
+
+Real-time banking fraud detection and transaction decision engine.
+
+Night Watch receives banking events over HTTP, maintains per-session account
+and customer history, evaluates natural-language fraud rules, and returns a
+deterministic `APPROVE` / `HOLD` / `DECLINE` decision for every transaction.
+
+## API
+
+### `GET /health`
+
+```json
+{"status": "ok"}
+```
+
+### `POST /decide`
+
+Accepts one banking event and returns its decision synchronously.
+
+**Event envelope**
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `session_id` | string | One simulated banking night |
+| `seq` | int | Authoritative event order |
+| `type` | string | See event types below |
+| `ts` | string | `YYYY-MM-DDTHH:MM:SS+06:00` (Bangladesh Standard Time) |
+| `received_at` | string | Network arrival time - **never** used for ordering |
+
+**Event types**
+
+`SESSION_START`, `SESSION_END`, `RULES_UPDATE`, `LOGIN`, `SIM_SWAP`,
+`DEVICE_CHANGE`, `PASSWORD_RESET`, `BENEFICIARY_ADD`, `TRANSFER`,
+`MFS_CASHOUT`, `CARD_TXN`, `BILL_PAY`, `SALARY_CREDIT`, `REMITTANCE_IN`,
+`ANALYST_VERDICT`.
+
+**Responses**
+
+Non-money events:
+
+```json
+{"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
+```
+
+Money events:
+
+```json
+{
+  "decision": "HOLD",
+  "reason_codes": ["SOCIAL_ENGINEERING_SCAM"],
+  "matched_rules": ["R_BIG"],
+  "actions": ["HELD", "RESERVED"],
+  "balance_after": 225000.0,
+  "facts": {"amount": 60000.0, "failed_logins_24h": 3},
+  "explanation": "Decision HOLD for amount 60000.00. ..."
+}
+```
+
+**Error codes**
+
+| Status | Body | When |
+| --- | --- | --- |
+| 400 | `{"error": "VALIDATION_ERROR", ...}` | Malformed event |
+| 404 | `{"error": "UNKNOWN_SESSION", ...}` | Event before `SESSION_START` |
+| 409 | `{"error": "PAYLOAD_MISMATCH", ...}` | Same `seq`, different payload |
+| 408 | `{"error": "STALE_SEQUENCE", ...}` | Wait for the gap timed out |
+
+## Architecture
+
+```
+app/
+├── main.py                  FastAPI application factory
+├── config.py                Timing and error-code constants
+├── api/routes.py            GET /health, POST /decide
+├── core/
+│   ├── session_manager.py   One isolated SessionState per session_id
+│   ├── event_processor.py   Applies one event to a session
+│   ├── event_sequencer.py   Ordering, buffering, gap timeout
+│   ├── validator.py         Envelope and per-type validation
+│   └── state.py             Accounts, history, holds, freezes
+├── engine/
+│   ├── rule_compiler.py     English rule text -> executable conditions
+│   ├── rule_evaluator.py    Condition evaluation, strict typing
+│   ├── feature_engine.py    Built-in facts and historical features
+│   └── decision_engine.py   The seven-step banking pipeline
+├── banking/
+│   ├── ledger.py            Balances, reservations, internal transfers
+│   ├── hold_manager.py      Hourly analyst capacity and holds
+│   ├── analyst.py           Analyst verdict handling
+│   └── freeze_manager.py    Account freezes
+└── utils/
+    ├── datetime_utils.py    BST parsing and clock-hour helpers
+    └── response_builder.py  Canonical response shapes
+```
+
+### Decision pipeline
+
+Every valid new money event runs these seven steps **in order**:
+
+1. **Money coming in** - `SALARY_CREDIT` and `REMITTANCE_IN` are credited and
+   approved; no rules are evaluated.
+2. **Frozen account** - outgoing money from a frozen account is declined.
+3. **Insufficient funds** - declined when the available balance (balance minus
+   reservations) is lower than the requested amount.
+4. **Rule engine** - the active ruleset is evaluated.
+5. **Hold capacity** - when the hourly analyst capacity is exhausted, `HOLD`
+   becomes `APPROVE` with the reason `HOLD_CAPACITY_EXCEEDED`; matched rules
+   are preserved.
+6. **Freeze** - a `DECLINE` from a rule that requests freezing freezes the
+   account.
+7. **Ledger effects** - the balance is updated, `balance_after` is computed and
+   the original response is stored.
+
+Ledger behaviour: `APPROVE` debits, `HOLD` reserves, `DECLINE` leaves the
+balance untouched. A `FRAUD` verdict releases the reservation, a `LEGIT`
+verdict captures it. An approved `INTERNAL` transfer credits the receiver.
+
+### Rule language
+
+Rules are plain English. The compiler turns each rule into a condition, an
+outcome and a stop flag.
+
+```json
+{
+  "version": "1",
+  "default": {"decision": "APPROVE", "reason": "NONE"},
+  "rules": [
+    {
+      "id": "R_ATO",
+      "priority": 10,
+      "enabled": true,
+      "text": "when failed logins in last 24 hours is greater than or equal to 3 then HOLD with reason ACCOUNT_TAKEOVER and stop"
+    }
+  ]
+}
+```
+
+**Condition structures**
+
+- a single fact comparison
+- `all: [...]` - every child must match
+- `any: [...]` - at least one child must match
+- `not: <condition>` - negation
+
+**Operators**
+
+`eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `not_in`, `contains_any`,
+`is_missing`.
+
+**Fraud reasons**
+
+`ACCOUNT_TAKEOVER`, `MULE_ACTIVITY`, `SOCIAL_ENGINEERING_SCAM`,
+`CARD_TESTING`, `DORMANT_REACTIVATION`, `NONE`.
+
+**Semantics**
+
+- Missing facts are `null`, never `0` and never `false`.
+- Comparisons are strictly typed - a string never satisfies a numeric
+  comparison.
+- Strings are normalised to Unicode NFC; `contains_any` also lower-cases.
+- Disabled rules are skipped.
+- Rules run in ascending `priority`, then ascending rule id.
+- `stop: true` halts evaluation after a match; `stop: false` continues.
+- The default decision applies when no rule matches.
+
+The compiler is deterministic and uses no external LLM. A rule whose condition
+cannot be parsed is disabled rather than guessed.
+
+### Event ordering and reliability
+
+`seq` is the authoritative order. `ts` increases with `seq`; `received_at` is
+never used for ordering or features.
+
+- **Gap timeout** - 1500 ms.
+- **HTTP timeout** - 8 seconds.
+- **Out-of-order wave staggering** - up to 100 ms.
+- **Concurrent request bursts** - approximately 30 requests.
+
+An event ahead of the expected slot is buffered and its request waits for the
+missing predecessor. If the gap is still open after the gap timeout the slot
+is abandoned and the buffered events are released.
+
+The same `seq` with the same payload replays the original response exactly;
+the same `seq` with a different payload returns `PAYLOAD_MISMATCH`. Events are
+never processed twice.
+
+## Running
+
+### Local
+
+```bash
+./run.sh            # start on 0.0.0.0:8000
+./run.sh test       # run the test suite
+```
+
+### Docker
+
+```bash
+docker build -t night-watch:latest .
+docker run --rm -p 8000:8000 night-watch:latest
+```
+
+**One worker only.** Session state lives in process memory, so multiple
+workers would each see a different view of the world.
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+```
+
+## Tests
+
+```bash
+python -m pytest
+```
+
+The suite covers the API surface, the rule compiler and evaluator, the feature
+engine, the ledger, holds, freezes, analyst verdicts, event ordering,
+idempotency, concurrency, and a full Night 0 replay.
+
+`tests/make_fixture.py` regenerates `fixtures/Night_Watch_Night_0.json`, the
+recorded regression baseline for the practice night.
+
+## Stack
+
+Python 3.12+, FastAPI, Pydantic, Uvicorn, asyncio, in-memory state, pytest,
+Docker.

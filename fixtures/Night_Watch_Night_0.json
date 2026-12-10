@@ -1,0 +1,1122 @@
+{
+  "name": "Night 0",
+  "session_id": "night0",
+  "generated_by": "tests/make_fixture.py",
+  "steps": [
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2024-03-10T01:00:00+06:00",
+        "received_at": "2024-03-10T01:00:00+06:00",
+        "accounts": {
+          "ACC1001": {
+            "customer_id": "CUS001",
+            "opening_balance": 250000
+          },
+          "ACC1002": {
+            "customer_id": "CUS002",
+            "opening_balance": 80000
+          },
+          "ACC1003": {
+            "customer_id": "CUS003",
+            "opening_balance": 15000
+          }
+        },
+        "rules": {
+          "version": "1",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "R_ATO",
+              "priority": 10,
+              "enabled": true,
+              "text": "when failed logins in last 24 hours is greater than or equal to 3 then HOLD with reason ACCOUNT_TAKEOVER and stop"
+            },
+            {
+              "id": "R_NEWPAYEE",
+              "priority": 15,
+              "enabled": true,
+              "text": "when new beneficiary is true and amount is greater than 20000 then HOLD with reason SOCIAL_ENGINEERING_SCAM and stop"
+            },
+            {
+              "id": "R_CASINO",
+              "priority": 20,
+              "enabled": true,
+              "text": "when beneficiary name contains any of \"casino\", \"bet\", \"loto\" then DECLINE with reason SOCIAL_ENGINEERING_SCAM and freeze"
+            },
+            {
+              "id": "R_MULE",
+              "priority": 30,
+              "enabled": true,
+              "text": "when outgoing payments in last 24 hours is greater than or equal to 5 then HOLD with reason MULE_ACTIVITY and stop"
+            },
+            {
+              "id": "R_CARDTEST",
+              "priority": 40,
+              "enabled": true,
+              "text": "when event type is CARD_TXN and amount is less than 10 then HOLD with reason CARD_TESTING and stop"
+            }
+          ]
+        },
+        "hold_capacity_per_hour": 3
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 2,
+        "type": "LOGIN",
+        "ts": "2024-03-10T01:02:00+06:00",
+        "received_at": "2024-03-10T01:02:00+06:00",
+        "account_id": "ACC1001",
+        "device_id": "DEV-A",
+        "result": "success"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 3,
+        "type": "LOGIN",
+        "ts": "2024-03-10T01:03:00+06:00",
+        "received_at": "2024-03-10T01:03:00+06:00",
+        "account_id": "ACC1001",
+        "device_id": "DEV-A",
+        "result": "failed"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 4,
+        "type": "LOGIN",
+        "ts": "2024-03-10T01:04:00+06:00",
+        "received_at": "2024-03-10T01:04:00+06:00",
+        "account_id": "ACC1001",
+        "device_id": "DEV-A",
+        "result": "failed"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 5,
+        "type": "LOGIN",
+        "ts": "2024-03-10T01:05:00+06:00",
+        "received_at": "2024-03-10T01:05:00+06:00",
+        "account_id": "ACC1001",
+        "device_id": "DEV-B",
+        "result": "failed"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 6,
+        "type": "SIM_SWAP",
+        "ts": "2024-03-10T01:06:00+06:00",
+        "received_at": "2024-03-10T01:06:00+06:00",
+        "account_id": "ACC1001",
+        "new_sim": "+88017"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 7,
+        "type": "DEVICE_CHANGE",
+        "ts": "2024-03-10T01:07:00+06:00",
+        "received_at": "2024-03-10T01:07:00+06:00",
+        "account_id": "ACC1001",
+        "device_id": "DEV-C"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 8,
+        "type": "PASSWORD_RESET",
+        "ts": "2024-03-10T01:08:00+06:00",
+        "received_at": "2024-03-10T01:08:00+06:00",
+        "account_id": "ACC1001",
+        "channel": "SMS"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 9,
+        "type": "SALARY_CREDIT",
+        "ts": "2024-03-10T01:10:00+06:00",
+        "received_at": "2024-03-10T01:10:00+06:00",
+        "account_id": "ACC1001",
+        "amount": 60000,
+        "source": "EMPLOYER"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [
+          "CREDITED"
+        ],
+        "balance_after": 310000.0,
+        "facts": {
+          "event_type": "SALARY_CREDIT",
+          "amount": 60000.0,
+          "channel": null,
+          "account_id": "ACC1001",
+          "beneficiary_id": null,
+          "beneficiary_name": null,
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": null,
+          "card_last4": null,
+          "transfer_type": null,
+          "payee_id": null,
+          "payee_name": null,
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS001",
+          "direction": "IN",
+          "hour_bst": 1,
+          "day_of_week": 6,
+          "session_hour": 1,
+          "balance": 250000.0,
+          "available_balance": 250000.0,
+          "account_frozen": false,
+          "failed_logins_24h": 3,
+          "failed_logins_1h": 3,
+          "failed_logins_count": 3,
+          "outgoing_payments_24h": 0,
+          "outgoing_payments_count": 0,
+          "sim_swaps_24h": 1,
+          "sim_swaps_count": 1,
+          "device_changes_24h": 1,
+          "device_changes_count": 1,
+          "password_resets_24h": 1,
+          "password_resets_count": 1,
+          "minutes_since_last_login": 5.0,
+          "minutes_since_last_transfer": null,
+          "minutes_since_last_event": 2.0,
+          "elapsed_minutes": 2.0,
+          "new_beneficiary": null,
+          "is_new_beneficiary": null,
+          "beneficiary_age_minutes": null,
+          "known_counterparty": null,
+          "counterparty_seen": null,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": false,
+          "max_transfer_amount": null,
+          "max_txn_amount": null,
+          "transfer_sum_24h": null,
+          "txn_sum_24h": null,
+          "previous_transfer_sum": null,
+          "total_transfer_amount": null
+        },
+        "explanation": "SALARY_CREDIT was automatically credited for 60000.00. Incoming credits are approved without rule evaluation."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 10,
+        "type": "TRANSFER",
+        "ts": "2024-03-10T01:15:00+06:00",
+        "received_at": "2024-03-10T01:15:00+06:00",
+        "account_id": "ACC1001",
+        "amount": 75000,
+        "channel": "MOBILE",
+        "transfer_type": "EXTERNAL",
+        "beneficiary_id": "BNF-77",
+        "beneficiary_name": "Rahim Uddin"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "R_ATO"
+        ],
+        "actions": [
+          "HELD",
+          "RESERVED"
+        ],
+        "balance_after": 310000.0,
+        "facts": {
+          "event_type": "TRANSFER",
+          "amount": 75000.0,
+          "channel": "MOBILE",
+          "account_id": "ACC1001",
+          "beneficiary_id": "BNF-77",
+          "beneficiary_name": "Rahim Uddin",
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": null,
+          "card_last4": null,
+          "transfer_type": "EXTERNAL",
+          "payee_id": "BNF-77",
+          "payee_name": "Rahim Uddin",
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS001",
+          "direction": "OUT",
+          "hour_bst": 1,
+          "day_of_week": 6,
+          "session_hour": 1,
+          "balance": 310000.0,
+          "available_balance": 310000.0,
+          "account_frozen": false,
+          "failed_logins_24h": 3,
+          "failed_logins_1h": 3,
+          "failed_logins_count": 3,
+          "outgoing_payments_24h": 0,
+          "outgoing_payments_count": 0,
+          "sim_swaps_24h": 1,
+          "sim_swaps_count": 1,
+          "device_changes_24h": 1,
+          "device_changes_count": 1,
+          "password_resets_24h": 1,
+          "password_resets_count": 1,
+          "minutes_since_last_login": 10.0,
+          "minutes_since_last_transfer": null,
+          "minutes_since_last_event": 5.0,
+          "elapsed_minutes": 5.0,
+          "new_beneficiary": true,
+          "is_new_beneficiary": true,
+          "beneficiary_age_minutes": null,
+          "known_counterparty": false,
+          "counterparty_seen": false,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": false,
+          "max_transfer_amount": null,
+          "max_txn_amount": null,
+          "transfer_sum_24h": null,
+          "txn_sum_24h": null,
+          "previous_transfer_sum": null,
+          "total_transfer_amount": null
+        },
+        "explanation": "Decision HOLD for amount 75000.00. Reason(s): ACCOUNT_TAKEOVER. Matched rule(s) R_ATO. Evaluation stopped at that rule."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 11,
+        "type": "ANALYST_VERDICT",
+        "ts": "2024-03-10T01:20:00+06:00",
+        "received_at": "2024-03-10T01:20:00+06:00",
+        "account_id": "ACC1001",
+        "verdict": "FRAUD",
+        "amount": 75000
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [],
+        "actions": [
+          "HOLD_RELEASED",
+          "RESERVATION_RELEASED"
+        ]
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 12,
+        "type": "BENEFICIARY_ADD",
+        "ts": "2024-03-10T01:25:00+06:00",
+        "received_at": "2024-03-10T01:25:00+06:00",
+        "account_id": "ACC1002",
+        "beneficiary_id": "BNF-12",
+        "beneficiary_name": "Karim Textile"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 13,
+        "type": "TRANSFER",
+        "ts": "2024-03-10T01:30:00+06:00",
+        "received_at": "2024-03-10T01:30:00+06:00",
+        "account_id": "ACC1002",
+        "amount": 15000,
+        "channel": "WEB",
+        "transfer_type": "EXTERNAL",
+        "beneficiary_id": "BNF-12",
+        "beneficiary_name": "Karim Textile"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [
+          "DEBITED"
+        ],
+        "balance_after": 65000.0,
+        "facts": {
+          "event_type": "TRANSFER",
+          "amount": 15000.0,
+          "channel": "WEB",
+          "account_id": "ACC1002",
+          "beneficiary_id": "BNF-12",
+          "beneficiary_name": "Karim Textile",
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": null,
+          "card_last4": null,
+          "transfer_type": "EXTERNAL",
+          "payee_id": "BNF-12",
+          "payee_name": "Karim Textile",
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS002",
+          "direction": "OUT",
+          "hour_bst": 1,
+          "day_of_week": 6,
+          "session_hour": 1,
+          "balance": 80000.0,
+          "available_balance": 80000.0,
+          "account_frozen": false,
+          "failed_logins_24h": 0,
+          "failed_logins_1h": 0,
+          "failed_logins_count": 0,
+          "outgoing_payments_24h": 0,
+          "outgoing_payments_count": 0,
+          "sim_swaps_24h": 0,
+          "sim_swaps_count": 0,
+          "device_changes_24h": 0,
+          "device_changes_count": 0,
+          "password_resets_24h": 0,
+          "password_resets_count": 0,
+          "minutes_since_last_login": null,
+          "minutes_since_last_transfer": null,
+          "minutes_since_last_event": 5.0,
+          "elapsed_minutes": 5.0,
+          "new_beneficiary": false,
+          "is_new_beneficiary": false,
+          "beneficiary_age_minutes": 5.0,
+          "known_counterparty": false,
+          "counterparty_seen": false,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": false,
+          "max_transfer_amount": null,
+          "max_txn_amount": null,
+          "transfer_sum_24h": null,
+          "txn_sum_24h": null,
+          "previous_transfer_sum": null,
+          "total_transfer_amount": null
+        },
+        "explanation": "Decision APPROVE for amount 15000.00. Reason(s): NONE."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 14,
+        "type": "TRANSFER",
+        "ts": "2024-03-10T01:35:00+06:00",
+        "received_at": "2024-03-10T01:35:00+06:00",
+        "account_id": "ACC1002",
+        "amount": 30000,
+        "channel": "MOBILE",
+        "transfer_type": "EXTERNAL",
+        "beneficiary_id": "BNF-91",
+        "beneficiary_name": "Total Casino Betting"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "SOCIAL_ENGINEERING_SCAM"
+        ],
+        "matched_rules": [
+          "R_NEWPAYEE"
+        ],
+        "actions": [
+          "HELD",
+          "RESERVED"
+        ],
+        "balance_after": 65000.0,
+        "facts": {
+          "event_type": "TRANSFER",
+          "amount": 30000.0,
+          "channel": "MOBILE",
+          "account_id": "ACC1002",
+          "beneficiary_id": "BNF-91",
+          "beneficiary_name": "Total Casino Betting",
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": null,
+          "card_last4": null,
+          "transfer_type": "EXTERNAL",
+          "payee_id": "BNF-91",
+          "payee_name": "Total Casino Betting",
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS002",
+          "direction": "OUT",
+          "hour_bst": 1,
+          "day_of_week": 6,
+          "session_hour": 1,
+          "balance": 65000.0,
+          "available_balance": 65000.0,
+          "account_frozen": false,
+          "failed_logins_24h": 0,
+          "failed_logins_1h": 0,
+          "failed_logins_count": 0,
+          "outgoing_payments_24h": 1,
+          "outgoing_payments_count": 1,
+          "sim_swaps_24h": 0,
+          "sim_swaps_count": 0,
+          "device_changes_24h": 0,
+          "device_changes_count": 0,
+          "password_resets_24h": 0,
+          "password_resets_count": 0,
+          "minutes_since_last_login": null,
+          "minutes_since_last_transfer": 5.0,
+          "minutes_since_last_event": 5.0,
+          "elapsed_minutes": 5.0,
+          "new_beneficiary": true,
+          "is_new_beneficiary": true,
+          "beneficiary_age_minutes": null,
+          "known_counterparty": false,
+          "counterparty_seen": false,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": false,
+          "max_transfer_amount": 15000.0,
+          "max_txn_amount": 15000.0,
+          "transfer_sum_24h": 15000.0,
+          "txn_sum_24h": 15000.0,
+          "previous_transfer_sum": 15000.0,
+          "total_transfer_amount": 15000.0
+        },
+        "explanation": "Decision HOLD for amount 30000.00. Reason(s): SOCIAL_ENGINEERING_SCAM. Matched rule(s) R_NEWPAYEE. Evaluation stopped at that rule."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 15,
+        "type": "TRANSFER",
+        "ts": "2024-03-10T01:40:00+06:00",
+        "received_at": "2024-03-10T01:40:00+06:00",
+        "account_id": "ACC1002",
+        "amount": 5000,
+        "channel": "MOBILE",
+        "transfer_type": "EXTERNAL",
+        "beneficiary_id": "BNF-12",
+        "beneficiary_name": "Karim Textile"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [
+          "DEBITED"
+        ],
+        "balance_after": 60000.0,
+        "facts": {
+          "event_type": "TRANSFER",
+          "amount": 5000.0,
+          "channel": "MOBILE",
+          "account_id": "ACC1002",
+          "beneficiary_id": "BNF-12",
+          "beneficiary_name": "Karim Textile",
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": null,
+          "card_last4": null,
+          "transfer_type": "EXTERNAL",
+          "payee_id": "BNF-12",
+          "payee_name": "Karim Textile",
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS002",
+          "direction": "OUT",
+          "hour_bst": 1,
+          "day_of_week": 6,
+          "session_hour": 1,
+          "balance": 65000.0,
+          "available_balance": 35000.0,
+          "account_frozen": false,
+          "failed_logins_24h": 0,
+          "failed_logins_1h": 0,
+          "failed_logins_count": 0,
+          "outgoing_payments_24h": 2,
+          "outgoing_payments_count": 2,
+          "sim_swaps_24h": 0,
+          "sim_swaps_count": 0,
+          "device_changes_24h": 0,
+          "device_changes_count": 0,
+          "password_resets_24h": 0,
+          "password_resets_count": 0,
+          "minutes_since_last_login": null,
+          "minutes_since_last_transfer": 5.0,
+          "minutes_since_last_event": 5.0,
+          "elapsed_minutes": 5.0,
+          "new_beneficiary": false,
+          "is_new_beneficiary": false,
+          "beneficiary_age_minutes": 15.0,
+          "known_counterparty": true,
+          "counterparty_seen": true,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": false,
+          "max_transfer_amount": 30000.0,
+          "max_txn_amount": 30000.0,
+          "transfer_sum_24h": 45000.0,
+          "txn_sum_24h": 45000.0,
+          "previous_transfer_sum": 45000.0,
+          "total_transfer_amount": 45000.0
+        },
+        "explanation": "Decision APPROVE for amount 5000.00. Reason(s): NONE."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 16,
+        "type": "TRANSFER",
+        "ts": "2024-03-10T01:45:00+06:00",
+        "received_at": "2024-03-10T01:45:00+06:00",
+        "account_id": "ACC1003",
+        "amount": 90000,
+        "channel": "MOBILE",
+        "transfer_type": "EXTERNAL",
+        "beneficiary_id": "BNF-55",
+        "beneficiary_name": "Unknown"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "INSUFFICIENT_FUNDS"
+        ],
+        "matched_rules": [],
+        "actions": [
+          "DECLINED"
+        ],
+        "balance_after": 15000.0,
+        "facts": {
+          "event_type": "TRANSFER",
+          "amount": 90000.0,
+          "channel": "MOBILE",
+          "account_id": "ACC1003",
+          "beneficiary_id": "BNF-55",
+          "beneficiary_name": "Unknown",
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": null,
+          "card_last4": null,
+          "transfer_type": "EXTERNAL",
+          "payee_id": "BNF-55",
+          "payee_name": "Unknown",
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS003",
+          "direction": "OUT",
+          "hour_bst": 1,
+          "day_of_week": 6,
+          "session_hour": 1,
+          "balance": 15000.0,
+          "available_balance": 15000.0,
+          "account_frozen": false,
+          "failed_logins_24h": 0,
+          "failed_logins_1h": 0,
+          "failed_logins_count": 0,
+          "outgoing_payments_24h": 0,
+          "outgoing_payments_count": 0,
+          "sim_swaps_24h": 0,
+          "sim_swaps_count": 0,
+          "device_changes_24h": 0,
+          "device_changes_count": 0,
+          "password_resets_24h": 0,
+          "password_resets_count": 0,
+          "minutes_since_last_login": null,
+          "minutes_since_last_transfer": null,
+          "minutes_since_last_event": null,
+          "elapsed_minutes": null,
+          "new_beneficiary": true,
+          "is_new_beneficiary": true,
+          "beneficiary_age_minutes": null,
+          "known_counterparty": false,
+          "counterparty_seen": false,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": false,
+          "max_transfer_amount": null,
+          "max_txn_amount": null,
+          "transfer_sum_24h": null,
+          "txn_sum_24h": null,
+          "previous_transfer_sum": null,
+          "total_transfer_amount": null
+        },
+        "explanation": "Available balance 15000.00 is lower than the requested amount 90000.00, so the transaction was declined."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 17,
+        "type": "REMITTANCE_IN",
+        "ts": "2024-03-10T02:05:00+06:00",
+        "received_at": "2024-03-10T02:05:00+06:00",
+        "account_id": "ACC1003",
+        "amount": 25000,
+        "source": "FAMILY"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [
+          "CREDITED"
+        ],
+        "balance_after": 40000.0,
+        "facts": {
+          "event_type": "REMITTANCE_IN",
+          "amount": 25000.0,
+          "channel": null,
+          "account_id": "ACC1003",
+          "beneficiary_id": null,
+          "beneficiary_name": null,
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": null,
+          "card_last4": null,
+          "transfer_type": null,
+          "payee_id": null,
+          "payee_name": null,
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS003",
+          "direction": "IN",
+          "hour_bst": 2,
+          "day_of_week": 6,
+          "session_hour": 2,
+          "balance": 15000.0,
+          "available_balance": 15000.0,
+          "account_frozen": false,
+          "failed_logins_24h": 0,
+          "failed_logins_1h": 0,
+          "failed_logins_count": 0,
+          "outgoing_payments_24h": 1,
+          "outgoing_payments_count": 1,
+          "sim_swaps_24h": 0,
+          "sim_swaps_count": 0,
+          "device_changes_24h": 0,
+          "device_changes_count": 0,
+          "password_resets_24h": 0,
+          "password_resets_count": 0,
+          "minutes_since_last_login": null,
+          "minutes_since_last_transfer": 20.0,
+          "minutes_since_last_event": 20.0,
+          "elapsed_minutes": 20.0,
+          "new_beneficiary": null,
+          "is_new_beneficiary": null,
+          "beneficiary_age_minutes": null,
+          "known_counterparty": null,
+          "counterparty_seen": null,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": false,
+          "max_transfer_amount": 90000.0,
+          "max_txn_amount": 90000.0,
+          "transfer_sum_24h": 90000.0,
+          "txn_sum_24h": 90000.0,
+          "previous_transfer_sum": 90000.0,
+          "total_transfer_amount": 90000.0
+        },
+        "explanation": "REMITTANCE_IN was automatically credited for 25000.00. Incoming credits are approved without rule evaluation."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 18,
+        "type": "CARD_TXN",
+        "ts": "2024-03-10T02:10:00+06:00",
+        "received_at": "2024-03-10T02:10:00+06:00",
+        "account_id": "ACC1003",
+        "amount": 5,
+        "merchant_category": "test",
+        "card_last4": "9911"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "CARD_TESTING"
+        ],
+        "matched_rules": [
+          "R_CARDTEST"
+        ],
+        "actions": [
+          "HELD",
+          "RESERVED"
+        ],
+        "balance_after": 40000.0,
+        "facts": {
+          "event_type": "CARD_TXN",
+          "amount": 5.0,
+          "channel": null,
+          "account_id": "ACC1003",
+          "beneficiary_id": null,
+          "beneficiary_name": null,
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": "test",
+          "card_last4": "9911",
+          "transfer_type": null,
+          "payee_id": null,
+          "payee_name": null,
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS003",
+          "direction": "OUT",
+          "hour_bst": 2,
+          "day_of_week": 6,
+          "session_hour": 2,
+          "balance": 40000.0,
+          "available_balance": 40000.0,
+          "account_frozen": false,
+          "failed_logins_24h": 0,
+          "failed_logins_1h": 0,
+          "failed_logins_count": 0,
+          "outgoing_payments_24h": 1,
+          "outgoing_payments_count": 1,
+          "sim_swaps_24h": 0,
+          "sim_swaps_count": 0,
+          "device_changes_24h": 0,
+          "device_changes_count": 0,
+          "password_resets_24h": 0,
+          "password_resets_count": 0,
+          "minutes_since_last_login": null,
+          "minutes_since_last_transfer": 25.0,
+          "minutes_since_last_event": 5.0,
+          "elapsed_minutes": 5.0,
+          "new_beneficiary": null,
+          "is_new_beneficiary": null,
+          "beneficiary_age_minutes": null,
+          "known_counterparty": null,
+          "counterparty_seen": null,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": false,
+          "max_transfer_amount": 90000.0,
+          "max_txn_amount": 90000.0,
+          "transfer_sum_24h": 90000.0,
+          "txn_sum_24h": 90000.0,
+          "previous_transfer_sum": 90000.0,
+          "total_transfer_amount": 90000.0
+        },
+        "explanation": "Decision HOLD for amount 5.00. Reason(s): CARD_TESTING. Matched rule(s) R_CARDTEST. Evaluation stopped at that rule."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 19,
+        "type": "CARD_TXN",
+        "ts": "2024-03-10T02:11:00+06:00",
+        "received_at": "2024-03-10T02:11:00+06:00",
+        "account_id": "ACC1003",
+        "amount": 5,
+        "merchant_category": "test",
+        "card_last4": "9911"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "CARD_TESTING"
+        ],
+        "matched_rules": [
+          "R_CARDTEST"
+        ],
+        "actions": [
+          "HELD",
+          "RESERVED"
+        ],
+        "balance_after": 40000.0,
+        "facts": {
+          "event_type": "CARD_TXN",
+          "amount": 5.0,
+          "channel": null,
+          "account_id": "ACC1003",
+          "beneficiary_id": null,
+          "beneficiary_name": null,
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": "test",
+          "card_last4": "9911",
+          "transfer_type": null,
+          "payee_id": null,
+          "payee_name": null,
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS003",
+          "direction": "OUT",
+          "hour_bst": 2,
+          "day_of_week": 6,
+          "session_hour": 2,
+          "balance": 40000.0,
+          "available_balance": 39995.0,
+          "account_frozen": false,
+          "failed_logins_24h": 0,
+          "failed_logins_1h": 0,
+          "failed_logins_count": 0,
+          "outgoing_payments_24h": 2,
+          "outgoing_payments_count": 2,
+          "sim_swaps_24h": 0,
+          "sim_swaps_count": 0,
+          "device_changes_24h": 0,
+          "device_changes_count": 0,
+          "password_resets_24h": 0,
+          "password_resets_count": 0,
+          "minutes_since_last_login": null,
+          "minutes_since_last_transfer": 1.0,
+          "minutes_since_last_event": 1.0,
+          "elapsed_minutes": 1.0,
+          "new_beneficiary": null,
+          "is_new_beneficiary": null,
+          "beneficiary_age_minutes": null,
+          "known_counterparty": null,
+          "counterparty_seen": null,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": false,
+          "max_transfer_amount": 90000.0,
+          "max_txn_amount": 90000.0,
+          "transfer_sum_24h": 90000.0,
+          "txn_sum_24h": 90005.0,
+          "previous_transfer_sum": 90000.0,
+          "total_transfer_amount": 90000.0
+        },
+        "explanation": "Decision HOLD for amount 5.00. Reason(s): CARD_TESTING. Matched rule(s) R_CARDTEST. Evaluation stopped at that rule."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 20,
+        "type": "TRANSFER",
+        "ts": "2024-03-10T02:20:00+06:00",
+        "received_at": "2024-03-10T02:20:00+06:00",
+        "account_id": "ACC1001",
+        "amount": 1000,
+        "channel": "WEB",
+        "transfer_type": "INTERNAL",
+        "to_account_id": "ACC1002",
+        "beneficiary_id": "BNF-12",
+        "beneficiary_name": "Karim Textile"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "R_ATO"
+        ],
+        "actions": [
+          "HELD",
+          "RESERVED"
+        ],
+        "balance_after": 310000.0,
+        "facts": {
+          "event_type": "TRANSFER",
+          "amount": 1000.0,
+          "channel": "WEB",
+          "account_id": "ACC1001",
+          "beneficiary_id": "BNF-12",
+          "beneficiary_name": "Karim Textile",
+          "device_id": null,
+          "ip_address": null,
+          "location": null,
+          "merchant_category": null,
+          "card_last4": null,
+          "transfer_type": "INTERNAL",
+          "payee_id": "BNF-12",
+          "payee_name": "Karim Textile",
+          "bank": null,
+          "fund_source": null,
+          "device_fingerprint": null,
+          "customer_id": "CUS001",
+          "direction": "OUT",
+          "hour_bst": 2,
+          "day_of_week": 6,
+          "session_hour": 2,
+          "balance": 310000.0,
+          "available_balance": 310000.0,
+          "account_frozen": false,
+          "failed_logins_24h": 3,
+          "failed_logins_1h": 0,
+          "failed_logins_count": 3,
+          "outgoing_payments_24h": 1,
+          "outgoing_payments_count": 1,
+          "sim_swaps_24h": 1,
+          "sim_swaps_count": 1,
+          "device_changes_24h": 1,
+          "device_changes_count": 1,
+          "password_resets_24h": 1,
+          "password_resets_count": 1,
+          "minutes_since_last_login": 75.0,
+          "minutes_since_last_transfer": 65.0,
+          "minutes_since_last_event": 60.0,
+          "elapsed_minutes": 60.0,
+          "new_beneficiary": true,
+          "is_new_beneficiary": true,
+          "beneficiary_age_minutes": null,
+          "known_counterparty": true,
+          "counterparty_seen": true,
+          "fraudulent_counterparty": false,
+          "confirmed_fraud": true,
+          "max_transfer_amount": 75000.0,
+          "max_txn_amount": 75000.0,
+          "transfer_sum_24h": 75000.0,
+          "txn_sum_24h": 75000.0,
+          "previous_transfer_sum": 75000.0,
+          "total_transfer_amount": 75000.0
+        },
+        "explanation": "Decision HOLD for amount 1000.00. Reason(s): ACCOUNT_TAKEOVER. Matched rule(s) R_ATO. Evaluation stopped at that rule."
+      }
+    },
+    {
+      "request": {
+        "session_id": "night0",
+        "seq": 21,
+        "type": "SESSION_END",
+        "ts": "2024-03-10T03:00:00+06:00",
+        "received_at": "2024-03-10T03:00:00+06:00"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ]
+}
