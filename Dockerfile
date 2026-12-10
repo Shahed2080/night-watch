@@ -25,4 +25,4 @@ EXPOSE 8000
 
 # A single worker keeps session state consistent - session state lives in
 # process memory, so multiple workers would each see only part of the world.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

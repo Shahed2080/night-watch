@@ -194,6 +194,17 @@ never processed twice.
 ./run.sh test       # run the test suite
 ```
 
+On Windows PowerShell, start the API with:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+```
+
+Open `http://localhost:8000/docs` for the interactive API documentation.
+
 ### Docker
 
 ```bash
@@ -208,7 +219,42 @@ workers would each see a different view of the world.
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
 ```
 
-### Public HTTPS
+### Public API deployment (Render)
+
+This repository contains a `render.yaml` Blueprint and a Dockerfile that listens
+on the port supplied by the hosting platform. To deploy:
+
+1. Push the repository to GitHub (steps below).
+2. In Render, choose **New → Blueprint**, connect the GitHub repository, and
+   apply the `render.yaml` configuration.
+3. Wait for the service to become healthy. Render's dashboard will show its
+   public URL; check `<service-url>/health` and open `<service-url>/docs`.
+4. Send requests to `<service-url>/decide`.
+
+The Blueprint uses Render's free plan for evaluation. Free services can sleep
+when idle, and this application keeps session data only in process memory, so a
+restart, sleep, or redeploy clears active sessions. Keep one service instance
+and one worker: multiple processes or instances do not share session state.
+This project is a simulator; do not send real customer or payment data.
+
+### Netlify
+
+This repository contains a Python FastAPI backend and no frontend. Netlify's
+server runtime currently supports Node.js HTTP servers, not Python/ASGI servers;
+Netlify Functions are also short-lived serverless handlers and cannot guarantee
+the single persistent process this app requires. Deploying this API directly
+to Netlify would therefore not work reliably.
+
+If you want a Netlify site, use it for a future static/browser frontend and keep
+the API on a long-running Python host such as Render. The frontend can call the
+Render API URL; configure CORS on the API for the frontend's exact origin when
+that frontend is added. No Netlify configuration is included because there is
+currently no frontend to build or publish.
+
+### Temporary public HTTPS tunnel
+
+For short evaluations only, the following scripts expose a locally running
+server through an HTTPS tunnel. This is not a production hosting setup.
 
 ```bash
 ./keep_alive.sh start     # server + HTTPS tunnel, under supervision
@@ -227,15 +273,32 @@ evaluation period. The public URL is printed in the tunnel log
 
 ### Publishing to GitHub
 
-`git` is not required - the repository is managed with
-[dulwich](https://www.dulwich.io/), a pure-Python implementation.
+This folder is already a Git repository on the `main` branch. Review and commit
+any intended local changes before pushing. Check `git status --short`, inspect
+tracked changes with `git diff`, and open any untracked files before staging so
+that secrets or unrelated files are not uploaded. Do not put access tokens in
+source files or commit them.
 
 ```bash
-export GITHUB_TOKEN=ghp_xxxxxxxx
-export GITHUB_OWNER=<your-username>
-python scripts/prepare_repo.py   # stage and commit
-python scripts/publish.py        # create the repo and push main
+git status
+git diff
+git add -A
+git commit -m "Prepare Night Watch for deployment"
 ```
+
+Then create an **empty** GitHub repository (do not initialize it with a README,
+license, or `.gitignore`) and connect/push the local branch:
+
+```bash
+git remote add origin https://github.com/<your-username>/<repository-name>.git
+git push -u origin main
+```
+
+If `origin` already exists, use `git remote -v` to inspect it and
+`git remote set-url origin https://github.com/<your-username>/<repository-name>.git`
+to change it. Authenticate through Git Credential Manager or GitHub's browser
+prompt; never paste a personal access token into a command that will be saved
+in shell history.
 
 ## Tests
 
