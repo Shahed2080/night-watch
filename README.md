@@ -211,12 +211,19 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
 ### Public HTTPS
 
 ```bash
-./deploy.sh tunnel
+./keep_alive.sh start     # server + HTTPS tunnel, under supervision
+./keep_alive.sh status    # show what is running
+./keep_alive.sh stop      # stop everything
 ```
 
-This starts the server and an SSH tunnel that exposes it on a public HTTPS
-URL. The URL is printed in the tunnel log and written to
-`/tmp/night-watch-tunnel.log`.
+The server and the SSH tunnel run under a supervision loop: if either exits,
+it is restarted automatically, so the service stays available for the whole
+evaluation period. The public URL is printed in the tunnel log
+(`/tmp/night-watch-tunnel.log`).
+
+```bash
+./deploy.sh tunnel        # simpler variant without supervision
+```
 
 ### Publishing to GitHub
 
